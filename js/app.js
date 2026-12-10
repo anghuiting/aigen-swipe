@@ -5,6 +5,7 @@ import { createApi } from './spotify.js';
 import { syncLibrary } from './sync.js';
 import { createSwipeScreen } from './ui/swipe.js';
 import { createListsScreen } from './ui/lists.js';
+import { createUnlockScreen } from './ui/unlock.js';
 import { progressFile, readProgressFile } from './progress.js';
 import { h } from './ui/dom.js';
 
@@ -115,6 +116,7 @@ async function boot() {
   store = await openStore();
   screens.swipe = createSwipeScreen({ store });
   screens.lists = createListsScreen({ store });
+  screens.unlock = createUnlockScreen({ store, onDone: (msg) => { if (msg) toast(msg); show('swipe'); } });
 
   $('#loginBtn').addEventListener('click', () => startLogin().catch((e) => { $('#loginMsg').textContent = e.message; }));
   $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });
@@ -125,13 +127,14 @@ async function boot() {
     if (action === 'resync') await runSync();
     if (action === 'export') await exportProgress().catch((err) => toast(`导出失败：${err.message}`));
     if (action === 'import') $('#importFile').click();
+    if (action === 'unlock') show('unlock');
   });
   $('#importFile').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
     if (file) await importProgress(file).catch((err) => toast(err.message));
   });
-  $('#syncDone').addEventListener('click', () => show('swipe'));
+  $('#syncDone').addEventListener('click', async () => show((await store.getKv('tags')) ? 'swipe' : 'unlock'));
   for (const b of document.querySelectorAll('.tabbar [data-go]')) b.addEventListener('click', () => show(b.dataset.go));
 
   try {

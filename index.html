@@ -23,7 +23,7 @@
     <button data-action="resync">重新读取</button>
     <button data-action="export">导出进度</button>
     <button data-action="import">导入进度</button>
-    <button data-action="unlock" disabled>解锁风格</button>
+    <button data-action="unlock">解锁风格</button>
     <button data-action="logout">登出</button>
   </div>
 
@@ -45,7 +45,16 @@
       </div>
     </section>
 
-    <section data-screen="unlock" hidden></section>
+    <section data-screen="unlock" hidden>
+      <div class="center">
+        <h1>解锁风格标签</h1>
+        <p class="muted">输入你设的密码，每首歌就会显示语言和风格</p>
+        <input id="tagPassword" class="search" type="password" autocomplete="current-password" placeholder="密码">
+        <button id="unlockBtn" class="primary">解锁</button>
+        <button id="unlockSkip">先跳过</button>
+        <p id="unlockMsg" class="msg" role="status"></p>
+      </div>
+    </section>
 
     <section data-screen="swipe" hidden>
       <div class="swipe-top">
