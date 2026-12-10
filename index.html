@@ -79,7 +79,30 @@
     </section>
 
     <section data-screen="build" hidden>
-      <div class="center"><p class="muted">建歌单（制作中）</p></div>
+      <input id="plName" class="search" placeholder="歌单名，例如 rnb" autocomplete="off" autocapitalize="off">
+      <p id="plPreview" class="muted small preview"></p>
+      <div class="seg">
+        <button data-blist="keep" class="active">从「保留」挑</button>
+        <button data-blist="reject">从「不要」挑</button>
+      </div>
+      <div class="filters">
+        <select id="fLang" aria-label="语言"></select>
+        <select id="fStyle" aria-label="风格"></select>
+        <select id="fSource" aria-label="原歌单"></select>
+        <select id="fArtist" aria-label="歌手"></select>
+      </div>
+      <label class="check"><input id="fNotIn" type="checkbox"> 只看还没放进任何 AIGEN 歌单的</label>
+      <input id="fQuery" class="search" type="search" placeholder="搜索歌名、歌手、专辑">
+      <div class="bulk">
+        <button id="selAll">全选当前结果</button>
+        <button id="selNone">清除</button>
+        <span id="resultCount" class="muted small"></span>
+      </div>
+      <div id="buildRows"></div>
+      <div class="save-bar">
+        <span id="selCount">已选 0 首</span>
+        <button id="saveBtn" class="primary" disabled>存进…</button>
+      </div>
     </section>
   </main>
 

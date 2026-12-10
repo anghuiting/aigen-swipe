@@ -6,6 +6,7 @@ import { syncLibrary } from './sync.js';
 import { createSwipeScreen } from './ui/swipe.js';
 import { createListsScreen } from './ui/lists.js';
 import { createUnlockScreen } from './ui/unlock.js';
+import { createBuildScreen } from './ui/build.js';
 import { progressFile, readProgressFile } from './progress.js';
 import { h } from './ui/dom.js';
 
@@ -116,6 +117,7 @@ async function boot() {
   store = await openStore();
   screens.swipe = createSwipeScreen({ store });
   screens.lists = createListsScreen({ store });
+  screens.build = createBuildScreen({ store, getApi: () => api, toast });
   screens.unlock = createUnlockScreen({ store, onDone: (msg) => { if (msg) toast(msg); show('swipe'); } });
 
   $('#loginBtn').addEventListener('click', () => startLogin().catch((e) => { $('#loginMsg').textContent = e.message; }));
