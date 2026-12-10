@@ -3,13 +3,16 @@ import { createVerifier, challengeFor, authorizeUrl, parseRedirect, exchangeCode
 import { openStore } from './store.js';
 import { createApi } from './spotify.js';
 import { syncLibrary } from './sync.js';
+import { createSwipeScreen } from './ui/swipe.js';
 
 const $ = (sel) => document.querySelector(sel);
 let store;
 let api;
+const screens = {};
 
 export function show(name) {
   for (const s of document.querySelectorAll('[data-screen]')) s.hidden = s.dataset.screen !== name;
+  screens[name]?.onShow?.();
   const inApp = ['swipe', 'lists', 'build'].includes(name);
   $('.tabbar').hidden = !inApp;
   $('#menuBtn').hidden = name === 'login';
@@ -78,6 +81,7 @@ async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.storage?.persist?.().catch(() => {});
   store = await openStore();
+  screens.swipe = createSwipeScreen({ store });
 
   $('#loginBtn').addEventListener('click', () => startLogin().catch((e) => { $('#loginMsg').textContent = e.message; }));
   $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });

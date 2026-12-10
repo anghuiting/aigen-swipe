@@ -48,7 +48,16 @@
     <section data-screen="unlock" hidden></section>
 
     <section data-screen="swipe" hidden>
-      <div class="center"><p class="muted">滑歌（制作中）</p></div>
+      <div class="swipe-top">
+        <select id="startSource" aria-label="从哪个歌单开始"></select>
+        <span id="swipeCount" class="muted small"></span>
+      </div>
+      <div id="cardArea" class="card-area"></div>
+      <div class="swipe-actions">
+        <button id="rejectBtn" class="round reject" aria-label="不要">✕</button>
+        <button id="undoBtn" class="round small-round" aria-label="撤回上一首">↶</button>
+        <button id="keepBtn" class="round keep" aria-label="保留">♥</button>
+      </div>
     </section>
 
     <section data-screen="lists" hidden>
