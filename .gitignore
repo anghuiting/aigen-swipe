@@ -1,0 +1,5 @@
+node_modules/
+artist_tags.json
+*.csv
+backup*.json
+.DS_Store
