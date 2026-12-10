@@ -20,7 +20,7 @@
   </header>
 
   <div id="menu" class="menu" hidden>
-    <button data-action="resync" disabled>重新读取</button>
+    <button data-action="resync">重新读取</button>
     <button data-action="export" disabled>导出进度</button>
     <button data-action="import" disabled>导入进度</button>
     <button data-action="unlock" disabled>解锁风格</button>
@@ -39,7 +39,10 @@
     </section>
 
     <section data-screen="sync" hidden>
-      <div class="center"><p id="syncMsg" role="status">准备读取…</p></div>
+      <div class="center">
+        <p id="syncMsg" role="status">准备读取…</p>
+        <button id="syncDone" class="primary" hidden>开始滑歌</button>
+      </div>
     </section>
 
     <section data-screen="unlock" hidden></section>

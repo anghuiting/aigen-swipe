@@ -1,9 +1,12 @@
 import { CLIENT_ID, SCOPES, redirectUri } from './config.js';
 import { createVerifier, challengeFor, authorizeUrl, parseRedirect, exchangeCode, refreshTokens } from './auth.js';
 import { openStore } from './store.js';
+import { createApi } from './spotify.js';
+import { syncLibrary } from './sync.js';
 
 const $ = (sel) => document.querySelector(sel);
 let store;
+let api;
 
 export function show(name) {
   for (const s of document.querySelectorAll('[data-screen]')) s.hidden = s.dataset.screen !== name;
@@ -58,6 +61,19 @@ async function finishLoginIfRedirected() {
   return null;
 }
 
+async function runSync() {
+  show('sync');
+  $('#syncDone').hidden = true;
+  const msg = $('#syncMsg');
+  try {
+    const r = await syncLibrary(api, store, (done, total) => { msg.textContent = `正在读取：${done}/${total} 个歌单`; });
+    msg.textContent = `读到 ${r.cards} 首，跳过 ${r.skipped.local} 首本地文件`;
+    $('#syncDone').hidden = false;
+  } catch (e) {
+    msg.textContent = `读取失败：${e.message}`;
+  }
+}
+
 async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.storage?.persist?.().catch(() => {});
@@ -67,8 +83,11 @@ async function boot() {
   $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });
   $('#menu').addEventListener('click', async (e) => {
     $('#menu').hidden = true;
-    if (e.target.dataset.action === 'logout') { await tokens.clear(); $('#who').textContent = ''; show('login'); }
+    const action = e.target.dataset.action;
+    if (action === 'logout') { await tokens.clear(); $('#who').textContent = ''; show('login'); }
+    if (action === 'resync') await runSync();
   });
+  $('#syncDone').addEventListener('click', () => show('swipe'));
   for (const b of document.querySelectorAll('.tabbar [data-go]')) b.addEventListener('click', () => show(b.dataset.go));
 
   try {
@@ -76,11 +95,11 @@ async function boot() {
     if (msg) $('#loginMsg').textContent = msg;
     const access = await getAccess();
     if (!access) return show('login');
-    const res = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: `Bearer ${access}` } });
-    if (!res.ok) throw new Error(`Spotify ${res.status}`);
-    const me = await res.json();
+    api = createApi({ getAccess, refresh: refreshAccess });
+    const me = await api.getMe();
     $('#who').textContent = `已登录：${me.display_name || me.id}`;
-    show('swipe');
+    if (await store.getKv('lastSync')) show('swipe');
+    else await runSync();
   } catch (e) {
     $('#loginMsg').textContent = `出错了：${e.message}`;
     show('login');
