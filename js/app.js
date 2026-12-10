@@ -4,6 +4,9 @@ import { openStore } from './store.js';
 import { createApi } from './spotify.js';
 import { syncLibrary } from './sync.js';
 import { createSwipeScreen } from './ui/swipe.js';
+import { createListsScreen } from './ui/lists.js';
+import { progressFile, readProgressFile } from './progress.js';
+import { h } from './ui/dom.js';
 
 const $ = (sel) => document.querySelector(sel);
 let store;
@@ -64,6 +67,35 @@ async function finishLoginIfRedirected() {
   return null;
 }
 
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+
+const currentScreen = () => document.querySelector('[data-screen]:not([hidden])')?.dataset.screen;
+
+// iPhone: share sheet (save to Files / AirDrop). Elsewhere: plain download.
+async function exportProgress() {
+  const file = progressFile(await store.exportProgress());
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') throw e; }
+    return;
+  }
+  const a = h('a', { href: URL.createObjectURL(file), download: file.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importProgress(file) {
+  const n = await store.importProgress(await readProgressFile(file));
+  toast(`已还原 ${n} 首`);
+  show(currentScreen());
+}
+
 async function runSync() {
   show('sync');
   $('#syncDone').hidden = true;
@@ -82,6 +114,7 @@ async function boot() {
   navigator.storage?.persist?.().catch(() => {});
   store = await openStore();
   screens.swipe = createSwipeScreen({ store });
+  screens.lists = createListsScreen({ store });
 
   $('#loginBtn').addEventListener('click', () => startLogin().catch((e) => { $('#loginMsg').textContent = e.message; }));
   $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });
@@ -90,6 +123,13 @@ async function boot() {
     const action = e.target.dataset.action;
     if (action === 'logout') { await tokens.clear(); $('#who').textContent = ''; show('login'); }
     if (action === 'resync') await runSync();
+    if (action === 'export') await exportProgress().catch((err) => toast(`导出失败：${err.message}`));
+    if (action === 'import') $('#importFile').click();
+  });
+  $('#importFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file) await importProgress(file).catch((err) => toast(err.message));
   });
   $('#syncDone').addEventListener('click', () => show('swipe'));
   for (const b of document.querySelectorAll('.tabbar [data-go]')) b.addEventListener('click', () => show(b.dataset.go));

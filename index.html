@@ -21,8 +21,8 @@
 
   <div id="menu" class="menu" hidden>
     <button data-action="resync">重新读取</button>
-    <button data-action="export" disabled>导出进度</button>
-    <button data-action="import" disabled>导入进度</button>
+    <button data-action="export">导出进度</button>
+    <button data-action="import">导入进度</button>
     <button data-action="unlock" disabled>解锁风格</button>
     <button data-action="logout">登出</button>
   </div>
@@ -61,7 +61,12 @@
     </section>
 
     <section data-screen="lists" hidden>
-      <div class="center"><p class="muted">清单（制作中）</p></div>
+      <div class="seg">
+        <button data-verdict="keep" class="active">保留</button>
+        <button data-verdict="reject">不要</button>
+      </div>
+      <input id="listSearch" class="search" type="search" placeholder="搜索歌名、歌手、专辑">
+      <div id="listRows"></div>
     </section>
 
     <section data-screen="build" hidden>
@@ -74,6 +79,9 @@
     <button data-go="lists">清单</button>
     <button data-go="build">建歌单</button>
   </nav>
+
+  <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" hidden></div>
 
   <script type="module" src="js/app.js"></script>
 </body>
