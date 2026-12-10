@@ -1,7 +1,9 @@
 import { CLIENT_ID, SCOPES, redirectUri } from './config.js';
 import { createVerifier, challengeFor, authorizeUrl, parseRedirect, exchangeCode, refreshTokens } from './auth.js';
+import { openStore } from './store.js';
 
 const $ = (sel) => document.querySelector(sel);
+let store;
 
 export function show(name) {
   for (const s of document.querySelectorAll('[data-screen]')) s.hidden = s.dataset.screen !== name;
@@ -11,21 +13,22 @@ export function show(name) {
   for (const b of document.querySelectorAll('.tabbar [data-go]')) b.classList.toggle('active', b.dataset.go === name);
 }
 
-// Tokens live in localStorage until the IndexedDB store exists.
 const tokens = {
-  load: () => JSON.parse(localStorage.getItem('tokens') || 'null'),
-  save: (t) => localStorage.setItem('tokens', JSON.stringify(t)),
-  clear: () => localStorage.removeItem('tokens'),
+  load: () => store.getKv('tokens'),
+  save: (t) => store.setKv('tokens', t),
+  clear: () => store.setKv('tokens', null),
 };
 
-async function getAccess() {
-  let t = tokens.load();
-  if (!t) return null;
-  if (Date.now() > t.expiresAt - 60_000) {
-    t = await refreshTokens({ refreshToken: t.refresh, clientId: CLIENT_ID });
-    tokens.save(t);
-  }
+async function refreshAccess() {
+  const t = await refreshTokens({ refreshToken: (await tokens.load()).refresh, clientId: CLIENT_ID });
+  await tokens.save(t);
   return t.access;
+}
+
+async function getAccess() {
+  const t = await tokens.load();
+  if (!t) return null;
+  return Date.now() > t.expiresAt - 60_000 ? refreshAccess() : t.access;
 }
 
 async function startLogin() {
@@ -51,18 +54,20 @@ async function finishLoginIfRedirected() {
   localStorage.removeItem('pkce');
   if (r.error) return r.error === 'access_denied' ? '你取消了授权' : `登录失败：${r.error}`;
   if (!pkce || pkce.state !== r.state) return '登录没有完成，请在同一个 App 里重新登录';
-  tokens.save(await exchangeCode({ code: r.code, verifier: pkce.verifier, clientId: CLIENT_ID, redirectUri: redirectUri() }));
+  await tokens.save(await exchangeCode({ code: r.code, verifier: pkce.verifier, clientId: CLIENT_ID, redirectUri: redirectUri() }));
   return null;
 }
 
 async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.storage?.persist?.().catch(() => {});
+  store = await openStore();
 
   $('#loginBtn').addEventListener('click', () => startLogin().catch((e) => { $('#loginMsg').textContent = e.message; }));
   $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });
-  $('#menu').addEventListener('click', (e) => {
+  $('#menu').addEventListener('click', async (e) => {
     $('#menu').hidden = true;
-    if (e.target.dataset.action === 'logout') { tokens.clear(); $('#who').textContent = ''; show('login'); }
+    if (e.target.dataset.action === 'logout') { await tokens.clear(); $('#who').textContent = ''; show('login'); }
   });
   for (const b of document.querySelectorAll('.tabbar [data-go]')) b.addEventListener('click', () => show(b.dataset.go));
 
