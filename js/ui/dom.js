@@ -11,6 +11,12 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+// replaceChildren that skips null/false like h() does — the DOM would print them as the text "null".
+export function fill(el, ...children) {
+  el.replaceChildren(...children.flat().filter((c) => c != null && c !== false));
+  return el;
+}
+
 // Tag chips for one card: language, styles, 不确定 — or 未标 when tags are loaded but miss this artist.
 export function tagLabels(card, tags) {
   if (!tags) return [];

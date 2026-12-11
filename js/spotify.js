@@ -69,8 +69,8 @@ export function createApi({ getAccess, refresh, fetchImpl = fetch, sleep = (ms) 
     },
     getPlaylistEntries: (id) => collect(paginate(`playlists/${id}/items`, { limit: 100, market: 'from_token' })),
     getLikedEntries: () => collect(paginate('me/tracks', { limit: 50, market: 'from_token' })),
-    async createPrivatePlaylist(name) {
-      const p = await post('me/playlists', { name, public: false, description: 'Created by aigen-swipe' });
+    async createPrivatePlaylist(name, description = 'Created by aigen-swipe') {
+      const p = await post('me/playlists', { name, public: false, description });
       return { id: p.id, name: p.name };
     },
     async addItems(id, uris) {

@@ -1,4 +1,4 @@
-import { h } from './dom.js';
+import { fill, h } from './dom.js';
 import { LANGS, STYLES } from '../config.js';
 import { filterCards } from '../filters.js';
 import { aigenName } from '../naming.js';
@@ -81,7 +81,7 @@ export function createBuildScreen({ store, getApi, toast }) {
     for (const b of listButtons) b.classList.toggle('active', b.dataset.blist === list);
     const rows = results();
     $('#resultCount').textContent = `${rows.length} 首符合`;
-    $('#buildRows').replaceChildren(
+    fill($('#buildRows'),
       ...rows.slice(0, LIMIT).map(row),
       rows.length === 0 ? h('p', { class: 'muted center-text' }, '没有符合的歌') : null,
       rows.length > LIMIT ? h('p', { class: 'muted small center-text' }, `只列出前 ${LIMIT} 首；「全选当前结果」会选中全部 ${rows.length} 首`) : null,
@@ -99,7 +99,7 @@ export function createBuildScreen({ store, getApi, toast }) {
       const chosen = cards.filter((c) => selected.has(c.key));
       const me = await api.getMe();
       const existing = (await api.getOwnPlaylists(me.id)).find((p) => p.name === name);
-      const playlist = existing ?? await api.createPrivatePlaylist(name);
+      const playlist = existing ?? await api.createPrivatePlaylist(name, `Created by ${me.display_name || me.id}`);
       const already = existing ? await api.getPlaylistTrackIds(playlist.id) : new Set();
       const uris = planAdditions(chosen, already);
       await api.addItems(playlist.id, uris);

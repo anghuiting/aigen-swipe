@@ -1,4 +1,4 @@
-import { h } from './dom.js';
+import { fill, h } from './dom.js';
 import { matchesQuery } from '../filters.js';
 
 const LIMIT = 200; // rows rendered at once; search narrows the rest
@@ -42,7 +42,7 @@ export function createListsScreen({ store }) {
     const rows = cards
       .filter((c) => decisions.get(c.key)?.verdict === verdict && matchesQuery(c, search.value))
       .sort((a, b) => decisions.get(b.key).at - decisions.get(a.key).at);
-    rowsEl.replaceChildren(
+    fill(rowsEl,
       ...rows.slice(0, LIMIT).map(row),
       rows.length === 0 ? h('p', { class: 'muted center-text' }, search.value ? '没有符合的歌' : '这里还没有歌') : null,
       rows.length > LIMIT ? h('p', { class: 'muted small center-text' }, `还有 ${rows.length - LIMIT} 首，用搜索缩小范围`) : null,

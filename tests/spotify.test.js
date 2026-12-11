@@ -103,6 +103,12 @@ test('createPrivatePlaylist posts to me/playlists with public:false', async () =
   assert.equal(calls[0].body.public, false);
 });
 
+test('createPrivatePlaylist uses the given description', async () => {
+  const { fetchImpl, calls } = scripted([res(201, { id: 'p9', name: 'AIGEN[RNB]' })]);
+  await api(fetchImpl).createPrivatePlaylist('AIGEN[RNB]', 'Created by User A');
+  assert.equal(calls[0].body.description, 'Created by User A');
+});
+
 test('addItems chunks by 100', async () => {
   const { fetchImpl, calls } = scripted([res(201, {}), res(201, {}), res(201, {})]);
   const uris = Array.from({ length: 250 }, (_, i) => `spotify:track:${i}`);
